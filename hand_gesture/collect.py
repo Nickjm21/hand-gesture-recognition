@@ -12,9 +12,10 @@ integer label column, matching the format expected by ``train.py``.
 from pathlib import Path
 
 import cv2
-import mediapipe as mp
 import numpy as np
+from mediapipe.tasks.python.vision import RunningMode
 
+from .detector import create_landmarker, draw_landmarks, to_mp_image
 from .landmarks import NUM_FEATURES, landmarks_to_features
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "gestures.csv"
@@ -22,10 +23,6 @@ DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "gestures.csv"
 NUM_CLASSES = 3
 LEN_PER_CLASS = 100
 CAPTURE_EVERY = 10  # capture one sample every N frames
-
-mp_drawing = mp.solutions.drawing_utils
-mp_drawing_styles = mp.solutions.drawing_styles
-mp_hands = mp.solutions.hands
 
 
 def main():
@@ -38,20 +35,16 @@ def main():
     width = cap.get(cv2.CAP_PROP_FRAME_WIDTH)
     height = cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
 
-    with mp_hands.Hands(
-        min_detection_confidence=0.5,
-        min_tracking_confidence=0.5,
-    ) as hands:
+    with create_landmarker(RunningMode.VIDEO, num_hands=1) as landmarker:
         while cap.isOpened():
-            frame_index += 1
-            success, image = cap.read()
+            success, frame = cap.read()
             if not success:
                 print("Ignoring empty camera frame.")
                 continue
 
-            image = cv2.cvtColor(cv2.flip(image, 1), cv2.COLOR_BGR2RGB)
-            image.flags.writeable = False
-            results = hands.process(image)
+            frame_index += 1
+            image = cv2.flip(frame, 1)  # selfie-view
+            result = landmarker.detect_for_video(to_mp_image(image), frame_index)
 
             key = cv2.waitKey(5) & 0xFF
             if key == 27:  # Esc
@@ -59,19 +52,11 @@ def main():
             if key in (ord("1"), ord("2"), ord("3")):
                 active_class = key - ord("0")
 
-            image.flags.writeable = True
-            image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-            if results.multi_hand_landmarks:
-                for hand_landmarks in results.multi_hand_landmarks:
-                    mp_drawing.draw_landmarks(
-                        image,
-                        hand_landmarks,
-                        mp_hands.HAND_CONNECTIONS,
-                        mp_drawing_styles.get_default_hand_landmarks_style(),
-                        mp_drawing_styles.get_default_hand_connections_style(),
-                    )
+            landmarks = result.hand_landmarks[0] if result.hand_landmarks else None
+            if landmarks is not None:
+                draw_landmarks(image, landmarks)
 
-            if active_class is not None and results.multi_hand_landmarks:
+            if active_class is not None and landmarks is not None:
                 recording = frame_index % CAPTURE_EVERY == 0
                 color = (0, 255, 0) if recording else (0, 0, 255)
                 cv2.putText(
@@ -84,16 +69,14 @@ def main():
                     2,
                 )
                 if recording:
-                    features = landmarks_to_features(
-                        results.multi_hand_landmarks[0].landmark
-                    )
+                    features = landmarks_to_features(landmarks)
                     dataset[sample_count, :NUM_FEATURES] = features
                     dataset[sample_count, NUM_FEATURES] = active_class
                     sample_count += 1
                     if sample_count % LEN_PER_CLASS == 0:
                         active_class = None  # class complete
 
-            cv2.imshow("MediaPipe Hands", image)
+            cv2.imshow("Hand Gesture Recognition", image)
 
     cap.release()
     cv2.destroyAllWindows()

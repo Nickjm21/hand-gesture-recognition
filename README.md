@@ -15,8 +15,8 @@ recognizes the hand signs for the numbers **1, 2, and 3**.
 
 ## How it works
 
-1. **Landmark extraction** — MediaPipe Hands returns 21 `(x, y, z)` landmarks
-   for the detected hand.
+1. **Landmark extraction** — MediaPipe's HandLandmarker (Tasks API) returns 21
+   `(x, y, z)` landmarks for the detected hand.
 2. **Feature engineering** — every landmark is re-centered on the wrist, making
    the representation translation-invariant, and the wrist is dropped. This
    yields a 60-dimensional feature vector (20 points × 3 coordinates).
@@ -28,6 +28,7 @@ recognizes the hand signs for the numbers **1, 2, and 3**.
 
 ```
 hand_gesture/
+├── detector.py     # MediaPipe HandLandmarker setup, model download, drawing
 ├── landmarks.py    # landmark → feature-vector conversion + sigmoid
 ├── collect.py      # interactive tool to record labelled samples
 ├── train.py        # one-vs-all regularized logistic regression (SciPy TNC)
@@ -39,15 +40,13 @@ data/
 
 ## Setup
 
-This project uses [uv](https://docs.astral.sh/uv/) for dependency management.
-Install uv, then:
-
 ```bash
 uv sync
 ```
 
 That creates a virtual environment and installs the exact dependencies from
-`uv.lock`. A working webcam is required.
+`uv.lock`. A working webcam is required. On first run, the MediaPipe
+HandLandmarker model (~7 MB) is downloaded automatically to `models/`.
 
 ## Usage
 
