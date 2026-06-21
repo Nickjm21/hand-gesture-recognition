@@ -39,20 +39,22 @@ data/
 
 ## Setup
 
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management.
+Install uv, then:
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+uv sync
 ```
 
-A working webcam is required.
+That creates a virtual environment and installs the exact dependencies from
+`uv.lock`. A working webcam is required.
 
 ## Usage
 
 Run the live recognizer (uses the pre-trained `data/model.csv`):
 
 ```bash
-python -m hand_gesture.recognize
+uv run hand-gesture
 ```
 
 Hold up 1, 2, or 3 fingers; the predicted number is drawn on the frame. Press
@@ -64,14 +66,14 @@ Hold up 1, 2, or 3 fingers; the predicted number is drawn on the frame. Press
    gesture class, then Esc to save to `data/gestures.csv`:
 
    ```bash
-   python -m hand_gesture.collect
+   uv run hand-gesture-collect
    ```
 
 2. **Train** — fit the model and review the training accuracy. Add `--save` to
    overwrite `data/model.csv`:
 
    ```bash
-   python -m hand_gesture.train --save
+   uv run hand-gesture-train --save
    ```
 
 ## Roadmap

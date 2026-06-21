@@ -1,0 +1,27 @@
+[project]
+name = "hand-gesture"
+version = "1.0.0"
+description = "Real-time hand-gesture recognition with MediaPipe and a from-scratch logistic-regression classifier"
+readme = "README.md"
+requires-python = ">=3.9,<3.13"
+license = { file = "LICENSE" }
+authors = [{ name = "Nicholas Mesmer", email = "nickjmesmer@gmail.com" }]
+keywords = ["mediapipe", "computer-vision", "machine-learning", "logistic-regression", "gesture-recognition"]
+dependencies = [
+    "mediapipe>=0.10",
+    "numpy>=1.21",
+    "opencv-python>=4.5",
+    "scipy>=1.7",
+]
+
+[project.scripts]
+hand-gesture = "hand_gesture.recognize:main"
+hand-gesture-collect = "hand_gesture.collect:main"
+hand-gesture-train = "hand_gesture.train:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hand_gesture"]
