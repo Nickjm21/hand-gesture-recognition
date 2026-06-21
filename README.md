@@ -9,6 +9,10 @@ regularization, gradient, and one-vs-all training loop are all hand-written and
 fitted with SciPy's [TNC (truncated Newton)][tnc] optimizer. The bundled model
 recognizes the hand signs for the numbers **1, 2, and 3**.
 
+<p align="center">
+  <img src="docs/demo.gif" alt="Live hand-gesture recognition demo" width="600">
+</p>
+
 ## How it works
 
 1. **Landmark extraction** — MediaPipe Hands returns 21 `(x, y, z)` landmarks
